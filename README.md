@@ -204,6 +204,17 @@ Supabase → Project Settings → Edge Functions → Secrets:
 - Textos em `menu_insights` (migration `20261028_menu_insights.sql`): `key` = tela (`tool:<slug>` para a página de cada ferramenta, `fin.health`, `fin.clients`, `fin.hours`, `fin.trello`, `fin.instagram`, `fin.radar`, `fin.useaflow`, `af.overview`, `af.base`, `af.flowinf`, `af.products`, `af.youtube`, `af.mercado`, `af.favoritos`) e `access` = menu que precisa ter para ler (RLS por `public.can`). A Home e os Avisos não usam o bloco porque já têm a própria análise.
 - Escritos todo dia pela tarefa agendada do Claude **"Análise e Avisos FlowFinance"** (parte D), sem API paga: para cada tela ela consulta os dados com SQL, compara com o período equivalente e grava o texto.
 
+## Assistente de IA (chat em todos os painéis, só perfil admin)
+
+- Botão redondo no canto inferior direito de `/financeiro/`, `/afiliados/`, `/biancode/` e `/equipe/` (`assets/flow-chat.js` e `.css`). Aparece só para `app_admins.role = 'admin'`; a função também recusa qualquer outro perfil.
+- `supabase/functions/flow-chat/`: Claude **Sonnet 5.5** (`claude-sonnet-5-5`, com fallback automático do servidor em caso de recusa) num laço de ferramentas:
+  - **Consultas (rodam na hora):** `list_tables`, `describe_table`, `run_sql`. O SQL roda com o papel `flow_chat_reader` (só SELECT, sem tabelas sensíveis: logins, chaves, tokens, `app_admins`, `partner_users`, conversas), em transação somente leitura, 8 s de limite e até 200 linhas.
+  - **Ações (só com o botão Confirmar):** `add_expense` e `update_expense` (`monthly_expenses`) e `run_sync` (Kiwify, Hotmart, TMB, YouTube, Instagram, horas de dev., análise financeira, resumo de avisos). O assistente para e o painel mostra um card com Confirmar/Cancelar; a ação roda com o login de quem clicou (as regras do banco valem) e um clique duplo não executa duas vezes.
+- Histórico por pessoa em `chat_conversations` (☰ no topo do chat lista e apaga conversas). Migration `20261215_flow_chat.sql`.
+- Tabela nova não entra sozinha nas consultas: rode de novo o bloco "grants" da migration para liberá-la (ou deixe de fora se for sensível).
+- **Secret necessária:** `ANTHROPIC_API_KEY` (Supabase → Edge Functions → Secrets). Sem ela o chat responde "Falta a secret ANTHROPIC_API_KEY". Checagem: POST `{ "action": "ping" }` na função devolve quantas tabelas o assistente enxerga e se a chave existe.
+- Custo: cada pergunta faz de 2 a ~6 chamadas ao modelo (consultas + resposta), na conta da API da Anthropic.
+
 ## Quantos softwares cada cliente usa (Saúde dos clientes)
 
 - Painel **Quantos softwares cada cliente usa** na Saúde dos clientes: clientes únicos (por e-mail) com 1, 2 ou 3 softwares, com a opção **Assinatura em dia agora** (softwares ativos ao mesmo tempo) ou **Já compraram (histórico)**, e as combinações (ex.: Flow Pages + Flow Tracking). O botão leva à lista de quem usa 2 ou mais. Função `health_mix()` (migration `20261028_health_mix.sql`), sobre a view `customer_software`.

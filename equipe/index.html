@@ -111,10 +111,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="../assets/flow-theme.css">
 <link rel="stylesheet" href="../assets/flow-nav.css">
+<link rel="stylesheet" href="../assets/flow-chat.css?v=20261215">
 <script src="../assets/flow-theme.js"></script>
 <script src="../assets/flow-nav.js"></script>
 <script src="../assets/flow-access.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/flow-chat.js?v=20261215"></script>
 <script src="../assets/secure-login.js?v=20261112c"></script>
 </head>
 <body>
@@ -320,6 +322,7 @@
       var go = window.FlowAccess.firstHref();
       if (go) { location.replace(go); return; }
     }
+    if (window.FlowChat) FlowChat.init({ sb: sb, url: SUPABASE_URL });
     var r = await call({ action: "list" });
     if (!r.ok) {
       if (r.error === "unauthorized") showStatus("Sem permissão", "Só o perfil Admin gerencia a Equipe.", false);

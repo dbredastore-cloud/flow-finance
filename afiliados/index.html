@@ -315,6 +315,7 @@
 <link rel="stylesheet" href="../assets/flow-theme.css">
 <link rel="stylesheet" href="../assets/flow-hud.css">
 <link rel="stylesheet" href="../assets/flow-nav.css">
+<link rel="stylesheet" href="../assets/flow-chat.css?v=20261215">
 <link rel="stylesheet" href="../assets/market-radar.css">
 <link rel="stylesheet" href="../assets/influencer-dash.css?v=20261119a">
 <link rel="stylesheet" href="../assets/yt-favorites.css">
@@ -330,6 +331,7 @@
 <script src="../assets/flow-access.js"></script>
 <link rel="prefetch" href="../financeiro/">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/flow-chat.js?v=20261215"></script>
 <script src="../assets/secure-login.js?v=20261112c"></script>
 <script src="../assets/market-radar.js"></script>
 <script src="../assets/influencer-dash.js?v=20261119a"></script>
@@ -2203,6 +2205,7 @@
     if (!window.FlowAccess.has()) { showStatus("Sem acesso", "Sua conta ainda não tem acesso aos painéis. Peça a um admin para liberar na tela Equipe.", false); return; }
     if (!window.FlowAccess.canPage("afiliados")) { location.replace(window.FlowAccess.firstHref() || "../financeiro/"); return; }
     window.FlowAccess.apply();
+    if (window.FlowChat) FlowChat.init({ sb: sb, url: SUPABASE_URL });
     var hashView = location.hash.slice(1);
     if (IG_MENU[hashView]) { safeSet("flow_aff_view", hashView); history.replaceState(null, "", location.pathname); }
     // Só com os menus do Instagram: abre direto, sem carregar vendas e afiliados (o banco não liberaria).

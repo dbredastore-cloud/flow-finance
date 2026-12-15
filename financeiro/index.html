@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../assets/flow-theme.css">
 <link rel="stylesheet" href="../assets/flow-hud.css">
 <link rel="stylesheet" href="../assets/flow-nav.css">
+<link rel="stylesheet" href="../assets/flow-chat.css?v=20261215">
 <link rel="stylesheet" href="../assets/customer-health.css?v=20261030e">
 <link rel="stylesheet" href="../assets/retention.css?v=20261112g">
 <link rel="stylesheet" href="../assets/alerts.css">
@@ -34,6 +35,7 @@
 <script src="../assets/dev-hours.js?v=20261102"></script>
 <link rel="prefetch" href="../afiliados/">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/flow-chat.js?v=20261215"></script>
 <script src="../assets/secure-login.js?v=20261112c"></script>
 </head>
 <body>
@@ -2679,6 +2681,7 @@
     if (!FlowAccess.has()) { showStatus("Sem acesso", "Sua conta ainda não tem acesso aos painéis. Peça a um admin para liberar na tela Equipe.", false); return; }
     if (!FlowAccess.canPage("financeiro")) { location.replace(FlowAccess.firstHref() || "../afiliados/"); return; }
     FlowAccess.apply();
+    if (window.FlowChat) FlowChat.init({ sb: sb, url: SUPABASE_URL });
     var canFin = FlowAccess.can("fin.financeiro");
     var alertsReady = canFin ? loadAlerts().catch(function () { state.alerts = []; }) : Promise.resolve();
     if (FlowAccess.isAdmin()) loadSecurity().then(renderSecurity).catch(function () {});
